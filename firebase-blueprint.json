@@ -1,0 +1,570 @@
+{
+  "entities": {
+    "Organization": {
+      "title": "Organization",
+      "description": "Hospital or healthcare facility tenant root document.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 2, "maxLength": 140 },
+        "facilityType": {
+          "type": "string",
+          "enum": [
+            "Government Hospital",
+            "Multi-Specialty Hospital",
+            "Nursing Home",
+            "Diagnostic Centre",
+            "Specialty Clinic",
+            "Trauma & Emergency Centre"
+          ]
+        },
+        "sector": {
+          "type": "string",
+          "enum": [
+            "Government / Public",
+            "Private",
+            "Charitable Trust / NGO",
+            "Public-Private Partnership (PPP)"
+          ]
+        },
+        "govtAccessEnabled": { "type": "boolean" },
+        "abdmHfrId": { "type": "string", "maxLength": 80 },
+        "pmjayEmpanelmentId": { "type": "string", "maxLength": 80 },
+        "govtDepartment": { "type": "string", "maxLength": 120 },
+        "govtPortalStatus": {
+          "type": "string",
+          "enum": ["Not Linked", "Application Submitted", "Verified & Connected"]
+        },
+        "registrationNumber": { "type": "string", "maxLength": 80 },
+        "nabhRefNumber": { "type": "string", "maxLength": 80 },
+        "city": { "type": "string", "maxLength": 80 },
+        "state": { "type": "string", "maxLength": 80 },
+        "address": { "type": "string", "maxLength": 300 },
+        "phone": { "type": "string", "maxLength": 30 },
+        "email": { "type": "string", "maxLength": 120 },
+        "bedCount": { "type": "number" },
+        "ownerUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "reminderSettings": { "type": "object" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "facilityType", "ownerUid", "createdAt", "updatedAt"]
+    },
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private user account profile containing PII isolated to the owner or super admin.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "email": { "type": "string", "maxLength": 160 },
+        "phone": { "type": "string", "maxLength": 30 },
+        "orgId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "role": {
+          "type": "string",
+          "enum": [
+            "Super Administrator",
+            "Hospital Administrator",
+            "Biomedical Engineer",
+            "Maintenance Technician",
+            "Compliance Officer",
+            "Department Manager"
+          ]
+        },
+        "department": { "type": "string", "maxLength": 100 },
+        "designation": { "type": "string", "maxLength": 100 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "displayName", "email", "orgId", "role", "createdAt", "updatedAt"]
+    },
+    "OrgMember": {
+      "title": "OrgMember",
+      "description": "Organization membership record for fast RBAC and tenant isolation.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "orgId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "role": {
+          "type": "string",
+          "enum": [
+            "Super Administrator",
+            "Hospital Administrator",
+            "Biomedical Engineer",
+            "Maintenance Technician",
+            "Compliance Officer",
+            "Department Manager"
+          ]
+        },
+        "department": { "type": "string", "maxLength": 100 },
+        "inviteCode": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "active": { "type": "boolean" },
+        "joinedAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "orgId", "displayName", "role", "active", "joinedAt", "updatedAt"]
+    },
+    "OrgInvitation": {
+      "title": "OrgInvitation",
+      "description": "Pre-authorized staff invitation linking an email to an organization and role.",
+      "type": "object",
+      "properties": {
+        "orgId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "orgName": { "type": "string", "maxLength": 140 },
+        "email": { "type": "string", "maxLength": 160 },
+        "role": {
+          "type": "string",
+          "enum": [
+            "Hospital Administrator",
+            "Biomedical Engineer",
+            "Maintenance Technician",
+            "Compliance Officer",
+            "Department Manager"
+          ]
+        },
+        "department": { "type": "string", "maxLength": 100 },
+        "invitedBy": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "status": { "type": "string", "enum": ["Pending", "Accepted", "Revoked"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["orgId", "orgName", "email", "role", "invitedBy", "status", "createdAt", "updatedAt"]
+    },
+    "Department": {
+      "title": "Department",
+      "description": "Hospital clinical or operational department.",
+      "type": "object",
+      "properties": {
+        "orgId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "code": { "type": "string", "maxLength": 20 },
+        "headName": { "type": "string", "maxLength": 100 },
+        "floor": { "type": "string", "maxLength": 60 },
+        "createdBy": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["orgId", "name", "createdBy", "createdAt", "updatedAt"]
+    },
+    "Equipment": {
+      "title": "Equipment",
+      "description": "Biomedical medical equipment asset record.",
+      "type": "object",
+      "properties": {
+        "orgId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "equipmentCode": { "type": "string", "minLength": 2, "maxLength": 60 },
+        "name": { "type": "string", "minLength": 2, "maxLength": 140 },
+        "category": {
+          "type": "string",
+          "enum": [
+            "Diagnostic equipment",
+            "Imaging equipment",
+            "ICU equipment",
+            "Operation theatre equipment",
+            "Laboratory equipment",
+            "Patient monitoring equipment",
+            "Life-support equipment",
+            "General medical equipment"
+          ]
+        },
+        "manufacturer": { "type": "string", "maxLength": 120 },
+        "modelNumber": { "type": "string", "maxLength": 100 },
+        "serialNumber": { "type": "string", "maxLength": 100 },
+        "purchaseDate": { "type": "string", "maxLength": 30 },
+        "installationDate": { "type": "string", "maxLength": 30 },
+        "warrantyExpiry": { "type": "string", "maxLength": 30 },
+        "department": { "type": "string", "maxLength": 100 },
+        "location": { "type": "string", "maxLength": 140 },
+        "supplierName": { "type": "string", "maxLength": 140 },
+        "supplierContact": { "type": "string", "maxLength": 120 },
+        "purchaseCost": { "type": "number" },
+        "condition": { "type": "string", "enum": ["Excellent", "Good", "Fair", "Needs Attention", "Condemned"] },
+        "status": { "type": "string", "enum": ["Operational", "Under Maintenance", "Breakdown", "Decommissioned"] },
+        "photoUrl": { "type": "string", "maxLength": 2000 },
+        "invoiceUrl": { "type": "string", "maxLength": 2000 },
+        "invoiceName": { "type": "string", "maxLength": 200 },
+        "notes": { "type": "string", "maxLength": 2000 },
+        "createdBy": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["orgId", "equipmentCode", "name", "category", "manufacturer", "modelNumber", "serialNumber", "department", "condition", "status", "createdBy", "createdAt", "updatedAt"]
+    },
+    "Vendor": {
+      "title": "Vendor",
+      "description": "Biomedical equipment supplier or AMC/CMC service provider.",
+      "type": "object",
+      "properties": {
+        "orgId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 2, "maxLength": 140 },
+        "contactPerson": { "type": "string", "maxLength": 100 },
+        "phone": { "type": "string", "maxLength": 30 },
+        "email": { "type": "string", "maxLength": 140 },
+        "gstNumber": { "type": "string", "maxLength": 40 },
+        "serviceTypes": { "type": "string", "maxLength": 200 },
+        "address": { "type": "string", "maxLength": 300 },
+        "createdBy": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["orgId", "name", "createdBy", "createdAt", "updatedAt"]
+    },
+    "Contract": {
+      "title": "Contract",
+      "description": "AMC or CMC maintenance service contract linked to equipment.",
+      "type": "object",
+      "properties": {
+        "orgId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "contractNumber": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "contractType": { "type": "string", "enum": ["AMC", "CMC"] },
+        "equipmentId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "equipmentName": { "type": "string", "maxLength": 140 },
+        "equipmentCode": { "type": "string", "maxLength": 60 },
+        "vendorName": { "type": "string", "maxLength": 140 },
+        "vendorContact": { "type": "string", "maxLength": 120 },
+        "vendorEmail": { "type": "string", "maxLength": 140 },
+        "startDate": { "type": "string", "maxLength": 30 },
+        "expiryDate": { "type": "string", "maxLength": 30 },
+        "contractValue": { "type": "number" },
+        "serviceFrequency": { "type": "string", "enum": ["Monthly", "Quarterly", "Half-Yearly", "Annual"] },
+        "status": { "type": "string", "enum": ["Active", "Renewed", "Expired", "Cancelled"] },
+        "documentUrl": { "type": "string", "maxLength": 2000 },
+        "documentName": { "type": "string", "maxLength": 200 },
+        "notes": { "type": "string", "maxLength": 1500 },
+        "createdBy": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["orgId", "contractNumber", "contractType", "equipmentId", "equipmentName", "vendorName", "startDate", "expiryDate", "contractValue", "serviceFrequency", "status", "createdBy", "createdAt", "updatedAt"]
+    },
+    "CalibrationRecord": {
+      "title": "CalibrationRecord",
+      "description": "Biomedical calibration log and certificate reference.",
+      "type": "object",
+      "properties": {
+        "orgId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "equipmentId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "equipmentName": { "type": "string", "maxLength": 140 },
+        "equipmentCode": { "type": "string", "maxLength": 60 },
+        "department": { "type": "string", "maxLength": 100 },
+        "calibrationDate": { "type": "string", "maxLength": 30 },
+        "nextDueDate": { "type": "string", "maxLength": 30 },
+        "agencyName": { "type": "string", "maxLength": 140 },
+        "agencyContact": { "type": "string", "maxLength": 120 },
+        "certificateNumber": { "type": "string", "maxLength": 100 },
+        "certificateUrl": { "type": "string", "maxLength": 2000 },
+        "certificateName": { "type": "string", "maxLength": 200 },
+        "result": { "type": "string", "enum": ["Pass", "Pass with Adjustment", "Fail"] },
+        "status": { "type": "string", "enum": ["Completed", "Upcoming", "Overdue"] },
+        "notes": { "type": "string", "maxLength": 1500 },
+        "createdBy": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["orgId", "equipmentId", "equipmentName", "calibrationDate", "nextDueDate", "agencyName", "status", "createdBy", "createdAt", "updatedAt"]
+    },
+    "MaintenanceSchedule": {
+      "title": "MaintenanceSchedule",
+      "description": "Recurring preventive maintenance schedule.",
+      "type": "object",
+      "properties": {
+        "orgId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "equipmentId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "equipmentName": { "type": "string", "maxLength": 140 },
+        "equipmentCode": { "type": "string", "maxLength": 60 },
+        "department": { "type": "string", "maxLength": 100 },
+        "title": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "frequency": { "type": "string", "enum": ["Monthly", "Quarterly", "Semi-Annual", "Annual"] },
+        "assignedTechnician": { "type": "string", "maxLength": 120 },
+        "assignedUid": { "type": "string", "maxLength": 128 },
+        "nextDueDate": { "type": "string", "maxLength": 30 },
+        "lastCompletedDate": { "type": "string", "maxLength": 30 },
+        "status": { "type": "string", "enum": ["Pending", "Completed", "Overdue"] },
+        "checklistSummary": { "type": "string", "maxLength": 1500 },
+        "createdBy": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["orgId", "equipmentId", "equipmentName", "title", "frequency", "assignedTechnician", "nextDueDate", "status", "createdBy", "createdAt", "updatedAt"]
+    },
+    "MaintenanceRecord": {
+      "title": "MaintenanceRecord",
+      "description": "Completed preventive maintenance execution log with cost and spare parts.",
+      "type": "object",
+      "properties": {
+        "orgId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "scheduleId": { "type": "string", "maxLength": 128 },
+        "equipmentId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "equipmentName": { "type": "string", "maxLength": 140 },
+        "equipmentCode": { "type": "string", "maxLength": 60 },
+        "department": { "type": "string", "maxLength": 100 },
+        "performedDate": { "type": "string", "maxLength": 30 },
+        "technicianName": { "type": "string", "maxLength": 120 },
+        "workSummary": { "type": "string", "maxLength": 2000 },
+        "sparePartsUsed": { "type": "string", "maxLength": 1000 },
+        "cost": { "type": "number" },
+        "reportUrl": { "type": "string", "maxLength": 2000 },
+        "reportName": { "type": "string", "maxLength": 200 },
+        "createdBy": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["orgId", "equipmentId", "equipmentName", "performedDate", "technicianName", "workSummary", "cost", "createdBy", "createdAt", "updatedAt"]
+    },
+    "BreakdownReport": {
+      "title": "BreakdownReport",
+      "description": "Equipment breakdown complaint and repair lifecycle record.",
+      "type": "object",
+      "properties": {
+        "orgId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ticketNumber": { "type": "string", "maxLength": 60 },
+        "equipmentId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "equipmentName": { "type": "string", "maxLength": 140 },
+        "equipmentCode": { "type": "string", "maxLength": 60 },
+        "department": { "type": "string", "maxLength": 100 },
+        "description": { "type": "string", "minLength": 5, "maxLength": 2000 },
+        "priority": { "type": "string", "enum": ["Low", "Medium", "High", "Critical"] },
+        "status": { "type": "string", "enum": ["Reported", "Assigned", "In Progress", "Waiting for Parts", "Resolved", "Closed"] },
+        "reportedByName": { "type": "string", "maxLength": 120 },
+        "assignedTechnician": { "type": "string", "maxLength": 120 },
+        "reportedAt": { "type": "string", "maxLength": 40 },
+        "restoredAt": { "type": "string", "maxLength": 40 },
+        "downtimeMinutes": { "type": "number" },
+        "repairCost": { "type": "number" },
+        "resolutionNotes": { "type": "string", "maxLength": 2000 },
+        "mediaUrl": { "type": "string", "maxLength": 2000 },
+        "mediaName": { "type": "string", "maxLength": 200 },
+        "mediaType": { "type": "string", "maxLength": 80 },
+        "createdBy": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["orgId", "ticketNumber", "equipmentId", "equipmentName", "description", "priority", "status", "reportedAt", "createdBy", "createdAt", "updatedAt"]
+    },
+    "DocumentRecord": {
+      "title": "DocumentRecord",
+      "description": "Centralized document vault metadata and Storage link.",
+      "type": "object",
+      "properties": {
+        "orgId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 2, "maxLength": 180 },
+        "category": {
+          "type": "string",
+          "enum": [
+            "Equipment certificates",
+            "Calibration certificates",
+            "AMC/CMC agreements",
+            "Maintenance reports",
+            "Purchase invoices",
+            "Inspection reports",
+            "Compliance documents",
+            "Staff training certificates"
+          ]
+        },
+        "equipmentId": { "type": "string", "maxLength": 128 },
+        "equipmentName": { "type": "string", "maxLength": 140 },
+        "fileUrl": { "type": "string", "maxLength": 2000 },
+        "fileName": { "type": "string", "maxLength": 200 },
+        "fileSize": { "type": "number" },
+        "mimeType": { "type": "string", "maxLength": 100 },
+        "expiryDate": { "type": "string", "maxLength": 30 },
+        "reminderDays": { "type": "number" },
+        "accessLevel": { "type": "string", "enum": ["All Staff", "Engineering & Compliance", "Administrators Only"] },
+        "uploadedByName": { "type": "string", "maxLength": 120 },
+        "notes": { "type": "string", "maxLength": 1200 },
+        "createdBy": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["orgId", "title", "category", "fileName", "accessLevel", "createdBy", "createdAt", "updatedAt"]
+    },
+    "ComplianceTask": {
+      "title": "ComplianceTask",
+      "description": "Configurable hospital compliance checklist item.",
+      "type": "object",
+      "properties": {
+        "orgId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "category": {
+          "type": "string",
+          "enum": [
+            "Biomedical equipment management",
+            "Fire safety documentation",
+            "Electrical safety inspections",
+            "Equipment maintenance records",
+            "Calibration documentation",
+            "Staff training documentation",
+            "Emergency preparedness",
+            "Biomedical waste documentation"
+          ]
+        },
+        "standardCode": { "type": "string", "maxLength": 60 },
+        "title": { "type": "string", "minLength": 2, "maxLength": 200 },
+        "description": { "type": "string", "maxLength": 1500 },
+        "department": { "type": "string", "maxLength": 100 },
+        "assignedTo": { "type": "string", "maxLength": 120 },
+        "dueDate": { "type": "string", "maxLength": 30 },
+        "status": { "type": "string", "enum": ["Completed", "Pending", "Overdue", "Evidence Missing", "Under Review"] },
+        "evidenceUrl": { "type": "string", "maxLength": 2000 },
+        "evidenceName": { "type": "string", "maxLength": 200 },
+        "lastReviewedAt": { "type": "string", "maxLength": 40 },
+        "reviewedBy": { "type": "string", "maxLength": 120 },
+        "notes": { "type": "string", "maxLength": 1500 },
+        "createdBy": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["orgId", "category", "title", "department", "dueDate", "status", "createdBy", "createdAt", "updatedAt"]
+    },
+    "StaffTraining": {
+      "title": "StaffTraining",
+      "description": "Staff training assignment, attendance, and certificate tracking record.",
+      "type": "object",
+      "properties": {
+        "orgId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "staffName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "employeeId": { "type": "string", "maxLength": 60 },
+        "department": { "type": "string", "maxLength": 100 },
+        "roleTitle": { "type": "string", "maxLength": 100 },
+        "programName": { "type": "string", "minLength": 2, "maxLength": 180 },
+        "trainerName": { "type": "string", "maxLength": 120 },
+        "trainingDate": { "type": "string", "maxLength": 30 },
+        "expiryDate": { "type": "string", "maxLength": 30 },
+        "attendance": { "type": "string", "enum": ["Present", "Absent", "Scheduled"] },
+        "certificateUrl": { "type": "string", "maxLength": 2000 },
+        "certificateName": { "type": "string", "maxLength": 200 },
+        "notes": { "type": "string", "maxLength": 1200 },
+        "createdBy": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["orgId", "staffName", "department", "programName", "trainingDate", "attendance", "createdBy", "createdAt", "updatedAt"]
+    },
+    "NotificationItem": {
+      "title": "NotificationItem",
+      "description": "In-app compliance and operational notification.",
+      "type": "object",
+      "properties": {
+        "orgId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "type": {
+          "type": "string",
+          "enum": ["AMC Expiry", "Calibration Overdue", "Preventive Maintenance", "Breakdown", "Certificate Expiry", "Compliance", "Staff Training", "System"]
+        },
+        "severity": { "type": "string", "enum": ["Info", "Warning", "Critical"] },
+        "title": { "type": "string", "maxLength": 180 },
+        "message": { "type": "string", "maxLength": 1000 },
+        "relatedModule": { "type": "string", "maxLength": 60 },
+        "read": { "type": "boolean" },
+        "createdBy": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["orgId", "type", "severity", "title", "message", "read", "createdBy", "createdAt", "updatedAt"]
+    },
+    "AiConversationMessage": {
+      "title": "AiConversationMessage",
+      "description": "Persisted MediAssist AI message scoped to a user within an organization.",
+      "type": "object",
+      "properties": {
+        "orgId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "sender": { "type": "string", "enum": ["user", "assistant"] },
+        "text": { "type": "string", "maxLength": 12000 },
+        "attachmentName": { "type": "string", "maxLength": 200 },
+        "hasImage": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["orgId", "userId", "sender", "text", "createdAt"]
+    },
+    "AuditLog": {
+      "title": "AuditLog",
+      "description": "Append-only administrative audit log entry.",
+      "type": "object",
+      "properties": {
+        "orgId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "actorUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "actorName": { "type": "string", "maxLength": 120 },
+        "actorRole": { "type": "string", "maxLength": 60 },
+        "action": { "type": "string", "maxLength": 80 },
+        "module": { "type": "string", "maxLength": 60 },
+        "targetId": { "type": "string", "maxLength": 128 },
+        "details": { "type": "string", "maxLength": 1000 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["orgId", "actorUid", "actorName", "actorRole", "action", "module", "details", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/organizations/{orgId}": {
+      "schema": { "$ref": "#/entities/Organization" },
+      "description": "Hospital organization root documents."
+    },
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private user profiles isolated to the owner or super admin."
+    },
+    "/organizations/{orgId}/members/{memberId}": {
+      "schema": { "$ref": "#/entities/OrgMember" },
+      "description": "Organization membership and RBAC role assignments."
+    },
+    "/organizations/{orgId}/invitations/{inviteId}": {
+      "schema": { "$ref": "#/entities/OrgInvitation" },
+      "description": "Pending and accepted staff role invitations."
+    },
+    "/organizations/{orgId}/departments/{departmentId}": {
+      "schema": { "$ref": "#/entities/Department" },
+      "description": "Hospital departments."
+    },
+    "/organizations/{orgId}/equipment/{equipmentId}": {
+      "schema": { "$ref": "#/entities/Equipment" },
+      "description": "Biomedical equipment asset registry."
+    },
+    "/organizations/{orgId}/vendors/{vendorId}": {
+      "schema": { "$ref": "#/entities/Vendor" },
+      "description": "Biomedical suppliers and service vendors."
+    },
+    "/organizations/{orgId}/contracts/{contractId}": {
+      "schema": { "$ref": "#/entities/Contract" },
+      "description": "AMC and CMC maintenance contracts."
+    },
+    "/organizations/{orgId}/calibration_records/{recordId}": {
+      "schema": { "$ref": "#/entities/CalibrationRecord" },
+      "description": "Equipment calibration history and certificates."
+    },
+    "/organizations/{orgId}/maintenance_schedules/{scheduleId}": {
+      "schema": { "$ref": "#/entities/MaintenanceSchedule" },
+      "description": "Preventive maintenance recurring schedules."
+    },
+    "/organizations/{orgId}/maintenance_records/{recordId}": {
+      "schema": { "$ref": "#/entities/MaintenanceRecord" },
+      "description": "Completed preventive maintenance logs."
+    },
+    "/organizations/{orgId}/breakdown_reports/{reportId}": {
+      "schema": { "$ref": "#/entities/BreakdownReport" },
+      "description": "Equipment breakdown tickets and downtime logs."
+    },
+    "/organizations/{orgId}/documents/{documentId}": {
+      "schema": { "$ref": "#/entities/DocumentRecord" },
+      "description": "Centralized document vault entries."
+    },
+    "/organizations/{orgId}/compliance_tasks/{taskId}": {
+      "schema": { "$ref": "#/entities/ComplianceTask" },
+      "description": "Hospital compliance checklist tasks."
+    },
+    "/organizations/{orgId}/staff_training/{trainingId}": {
+      "schema": { "$ref": "#/entities/StaffTraining" },
+      "description": "Staff training attendance and certification records."
+    },
+    "/organizations/{orgId}/notifications/{notificationId}": {
+      "schema": { "$ref": "#/entities/NotificationItem" },
+      "description": "In-app operational notifications."
+    },
+    "/organizations/{orgId}/ai_conversations/{conversationId}": {
+      "schema": { "$ref": "#/entities/AiConversationMessage" },
+      "description": "User-scoped MediAssist AI conversation messages."
+    },
+    "/organizations/{orgId}/audit_logs/{logId}": {
+      "schema": { "$ref": "#/entities/AuditLog" },
+      "description": "Immutable administrative audit logs."
+    }
+  }
+}
